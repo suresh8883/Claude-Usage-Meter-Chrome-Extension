@@ -313,7 +313,23 @@
     var editable = document.querySelector('div[contenteditable="true"]') || document.querySelector("textarea");
     if (!editable) return null;
     var form = editable.closest("form") || editable.closest("fieldset");
-    return form || editable;
+    return form || findComposerCard(editable) || editable;
+  }
+
+  // claude.ai's composer no longer has a <form>/<fieldset>. The card is the
+  // smallest ancestor that holds the editable and the composer's own buttons
+  // (attach, voice, send); our bar's buttons don't count.
+  function findComposerCard(editable) {
+    for (var n = editable.parentElement; n && n !== document.body; n = n.parentElement) {
+      if (n.id === BAR_ID) continue;
+      var buttons = n.querySelectorAll("button");
+      var own = 0;
+      for (var i = 0; i < buttons.length; i++) {
+        if (!buttons[i].closest("#" + BAR_ID)) own++;
+      }
+      if (own >= 2) return n;
+    }
+    return null;
   }
 
   /* ------------------------- live triggers --------------------------- */
